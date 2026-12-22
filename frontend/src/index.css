@@ -1,0 +1,226 @@
+@import "tailwindcss";
+
+/* ------------------------------------------------------------------ AgentFlow design tokens */
+@theme {
+  /* ink: deep teal-black surfaces */
+  --color-ink-950: #020807;
+  --color-ink-900: #04100e;
+  --color-ink-850: #061714;
+  --color-ink-800: #0a201c;
+  --color-ink-700: #11302a;
+  /* mint: primary accent */
+  --color-mint-100: #dcfcef;
+  --color-mint-200: #b4f6dc;
+  --color-mint-300: #7cedc4;
+  --color-mint-400: #46dfa8;
+  --color-mint-500: #1fc48f;
+  --color-mint-600: #12a074;
+  --color-mint-700: #0d7d5b;
+  --font-sans: "Inter", "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-display: "Segoe UI Variable Display", "Inter", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, monospace;
+
+  /* edge / status semantics (shared by canvas, badges and charts) */
+  --af-running: #5ff2cf;
+  --af-approval: #fbbf24;
+  --af-done: #34d399;
+  --af-failed: #fb7185;
+  --af-idle: #2a4a44;
+  --af-revision: #c4b5fd;
+}
+
+html, body, #root { height: 100%; }
+body {
+  margin: 0;
+  color: #dbe7e4;
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  background: var(--color-ink-950);
+}
+.font-display { font-family: var(--font-display); letter-spacing: -0.02em; }
+
+/* slow ambient gradient behind the whole app (paused with the rest of the motion) */
+.af-backdrop {
+  position: fixed; inset: -20%; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(40% 35% at 78% 8%, rgba(31, 196, 143, 0.16), transparent 70%),
+    radial-gradient(35% 30% at 8% 92%, rgba(20, 184, 166, 0.12), transparent 70%),
+    radial-gradient(30% 25% at 50% 50%, rgba(56, 189, 248, 0.05), transparent 70%);
+  animation: af-drift 28s ease-in-out infinite alternate;
+}
+@keyframes af-drift { to { transform: translate3d(-4%, 3%, 0) rotate(4deg); } }
+
+/* ------------------------------------------------------------------ glass panels with gradient border */
+.panel {
+  position: relative;
+  background: linear-gradient(180deg, rgba(10, 32, 28, 0.72), rgba(4, 16, 14, 0.78));
+  border: 1px solid transparent;
+  border-radius: 1rem;
+  background-clip: padding-box;
+  backdrop-filter: blur(10px);
+}
+.panel::before {
+  content: ""; position: absolute; inset: -1px; border-radius: inherit; padding: 1px; pointer-events: none;
+  background: linear-gradient(140deg, rgba(124, 237, 196, 0.28), rgba(124, 237, 196, 0.04) 35%, rgba(56, 189, 248, 0.05) 70%, rgba(124, 237, 196, 0.18));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor; mask-composite: exclude;
+}
+/* cursor-following spotlight (position set by one global pointer listener) */
+.spot::after {
+  content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(124, 237, 196, 0.08), transparent 45%);
+  transition: opacity 0.3s;
+}
+.spot:hover::after { opacity: 1; }
+
+/* primary button: mint gradient with glow (inspired by an "interactive button: glow" motion study) */
+.btn-glow {
+  background: linear-gradient(120deg, #46dfa8, #2dd4bf 55%, #38bdf8);
+  color: #02110d !important;
+  box-shadow: 0 0 0 1px rgba(124, 237, 196, 0.35), 0 8px 28px -8px rgba(70, 223, 168, 0.55);
+  transition: box-shadow 0.25s, transform 0.2s, filter 0.2s;
+}
+.btn-glow:hover:not(:disabled) { box-shadow: 0 0 0 1px rgba(124, 237, 196, 0.6), 0 10px 40px -6px rgba(70, 223, 168, 0.8); transform: translateY(-1px); }
+.btn-glow:active:not(:disabled) { transform: translateY(0) scale(0.98); }
+
+/* Primary "Run agents" action: emerald fabric button
+   woven texture + stitched seam + soft padded (puffy) shading, presses in like cloth */
+.btn-run {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  padding: 15px 30px;
+  border-radius: 14px;
+  border: 1px solid #d1fae5;
+  background:
+    repeating-linear-gradient(45deg, rgba(255, 255, 255, 0.13) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(-45deg, rgba(4, 70, 54, 0.09) 0 1px, transparent 1px 4px),
+    radial-gradient(120% 90% at 30% 15%, rgba(255, 255, 255, 0.45), transparent 60%),
+    linear-gradient(115deg, #a7f3d0 0%, #6ee7b7 45%, #34d399 100%);
+  color: #042922 !important;               /* ≥ 6:1 against every stop of the gradient */
+  font-weight: 700;
+  font-size: 0.9rem;
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  white-space: nowrap;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.45);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.7),
+    inset 0 -4px 8px rgba(4, 90, 66, 0.3),
+    0 1px 0 1px rgba(4, 60, 46, 0.35),
+    0 8px 18px -6px rgba(16, 185, 129, 0.7),
+    0 0 34px 0 rgba(110, 231, 183, 0.5);
+  transition: transform 0.22s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, filter 0.25s ease;
+}
+/* stitched seam a few pixels inside the edge */
+.btn-run::before {
+  content: "";
+  position: absolute;
+  inset: 4px;
+  z-index: -1;
+  border-radius: 10px;
+  border: 1.5px dashed rgba(4, 70, 54, 0.5);
+  filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.65));
+  pointer-events: none;
+}
+/* soft light gliding across the fibres */
+.btn-run::after {
+  content: "";
+  position: absolute;
+  inset: -2px auto -2px 0;
+  width: min(40%, 110px);
+  z-index: -1;
+  background: linear-gradient(100deg, transparent 0%, rgba(255, 255, 255, 0.32) 50%, transparent 100%);
+  transform: translateX(-160%) skewX(-18deg);
+  animation: btn-run-sheen 4s ease-in-out 1.2s infinite;
+  pointer-events: none;
+}
+@keyframes btn-run-sheen {
+  0% { transform: translateX(-160%) skewX(-18deg); }
+  45%, 100% { transform: translateX(1100%) skewX(-18deg); }
+}
+.btn-run:hover:not(:disabled) {
+  transform: translateY(-2px);
+  filter: brightness(1.08) saturate(1.1);
+  box-shadow:
+    inset 0 2px 1px rgba(255, 255, 255, 0.8),
+    inset 0 -4px 8px rgba(4, 90, 66, 0.26),
+    0 1px 0 1px rgba(4, 60, 46, 0.3),
+    0 14px 26px -8px rgba(16, 185, 129, 0.8),
+    0 0 52px 4px rgba(110, 231, 183, 0.6);
+}
+.btn-run:hover:not(:disabled)::after { animation-duration: 1.8s; animation-delay: 0s; }
+/* pressed: the padding squashes in like cushioned cloth */
+.btn-run:active:not(:disabled) {
+  transform: translateY(1px) scale(0.985);
+  box-shadow:
+    inset 0 3px 9px rgba(4, 70, 54, 0.38),
+    inset 0 -1px 2px rgba(255, 255, 255, 0.4),
+    0 0 0 1px rgba(4, 60, 46, 0.3),
+    0 0 24px 0 rgba(110, 231, 183, 0.45);
+}
+.btn-run:focus-visible { outline: 2px solid #d1fae5; outline-offset: 3px; }
+.btn-run:disabled { cursor: not-allowed; filter: saturate(0.55) brightness(0.8); opacity: 0.7; box-shadow: inset 0 2px 1px rgba(255, 255, 255, 0.35), inset 0 -3px 6px rgba(4, 90, 66, 0.25); }
+.btn-run:disabled::after { animation: none; opacity: 0; }
+.btn-run[aria-busy="true"] { cursor: progress; filter: none; opacity: 1; }
+.btn-run svg { flex-shrink: 0; filter: drop-shadow(0 1px 0 rgba(255, 255, 255, 0.45)); }
+@media (max-width: 639px) { .btn-run { padding: 13px 22px; } }
+
+/* animation levels: reduced keeps the hover colour change without motion; off is fully static */
+html[data-motion="reduced"] .btn-run::after, html[data-motion="off"] .btn-run::after { animation: none; opacity: 0; }
+html[data-motion="reduced"] .btn-run:hover:not(:disabled), html[data-motion="off"] .btn-run:hover:not(:disabled),
+html[data-motion="reduced"] .btn-run:active:not(:disabled), html[data-motion="off"] .btn-run:active:not(:disabled) { transform: none; }
+
+.scroll-thin::-webkit-scrollbar { width: 8px; height: 8px; }
+.scroll-thin::-webkit-scrollbar-thumb { background: rgba(124, 237, 196, 0.16); border-radius: 8px; }
+.scroll-thin::-webkit-scrollbar-track { background: transparent; }
+
+@keyframes fade-in { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
+.animate-fade-in { animation: fade-in 0.3s ease-out both; }
+@keyframes glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(95, 242, 207, 0.5); } 50% { box-shadow: 0 0 0 8px rgba(95, 242, 207, 0); } }
+.animate-glow { animation: glow 1.6s ease-in-out infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+.caret::after { content: "▍"; margin-left: 2px; color: #46dfa8; animation: caret 1s step-end infinite; }
+@keyframes shimmer { to { background-position: -200% 0; } }
+.skeleton { background: linear-gradient(90deg, rgba(124,237,196,0.04), rgba(124,237,196,0.12), rgba(124,237,196,0.04)); background-size: 200% 100%; animation: shimmer 1.4s linear infinite; border-radius: 0.5rem; }
+
+/* ------------------------------------------------------------------ workflow canvas */
+.react-flow__attribution { display: none; }
+.react-flow__controls { box-shadow: none !important; border-radius: 10px; overflow: hidden; }
+.react-flow__controls-button { background: #0a201c !important; border-color: #11302a !important; fill: #9fc9be !important; }
+.react-flow__controls-button:hover { background: #11302a !important; }
+.react-flow__minimap { background: rgba(4, 16, 14, 0.85) !important; border: 1px solid rgba(124, 237, 196, 0.15); border-radius: 10px; }
+.react-flow__node { cursor: grab; }
+.react-flow__node.dragging { cursor: grabbing; }
+
+.af-edge path { fill: none; }
+.af-edge-base { stroke-width: 2; transition: stroke 0.4s, opacity 0.4s; }
+.af-edge[data-state="idle"] .af-edge-base { stroke: var(--af-idle); opacity: 0.8; }
+.af-edge[data-state="planned"] .af-edge-base { stroke: #3d6d63; stroke-dasharray: 4 6; }
+.af-edge[data-state="done"] .af-edge-base { stroke: var(--af-done); opacity: 0.85; }
+.af-edge[data-state="failed"] .af-edge-base { stroke: var(--af-failed); }
+.af-edge[data-state="approval"] .af-edge-base { stroke: var(--af-approval); }
+.af-edge-glow { stroke-width: 7; opacity: 0.22; filter: blur(3px); }
+.af-edge-dash { stroke-width: 2.4; stroke-dasharray: 7 9; stroke-linecap: round; animation: af-dash 0.9s linear infinite; }
+@keyframes af-dash { to { stroke-dashoffset: -32; } }
+.af-edge-pulse { stroke: var(--af-approval); stroke-width: 6; animation: af-pulse 1.4s ease-in-out infinite; }
+@keyframes af-pulse { 0%, 100% { opacity: 0.08; } 50% { opacity: 0.55; } }
+.af-edge-loop { stroke-dasharray: 3 6; }
+.af-node-ring { animation: af-ring 1.8s ease-out infinite; }
+@keyframes af-ring { from { box-shadow: 0 0 0 0 var(--ring); } to { box-shadow: 0 0 0 12px transparent; } }
+
+/* ------------------------------------------------------------------ motion preferences
+   data-motion on <html>: full | reduced | off; data-paused when the tab is hidden. */
+html[data-motion="reduced"] .af-loop, html[data-motion="off"] .af-loop,
+html[data-motion="reduced"] .af-backdrop, html[data-motion="off"] .af-backdrop,
+html[data-motion="reduced"] .af-edge-dash, html[data-motion="off"] .af-edge-dash,
+html[data-motion="reduced"] .af-node-ring, html[data-motion="off"] .af-node-ring,
+html[data-motion="off"] *, html[data-paused] * {
+  animation-play-state: paused !important;
+}
+html[data-motion="off"] *, html[data-motion="off"] *::before, html[data-motion="off"] *::after { transition: none !important; }
+html[data-motion="reduced"] .af-edge-pulse, html[data-motion="off"] .af-edge-pulse { opacity: 0.35; }

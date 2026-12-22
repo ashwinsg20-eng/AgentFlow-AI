@@ -1,0 +1,4 @@
+-r requirements.txt
+pytest==9.2.0
+# Browser end-to-end tests drive the locally installed Edge/Chrome (no browser download needed)
+playwright==1.66.1

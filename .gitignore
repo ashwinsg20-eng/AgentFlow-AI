@@ -1,0 +1,58 @@
+# ---- secrets and credentials
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.pfx
+*.p12
+credentials*.json
+secrets*.json
+*.token
+
+# ---- runtime data: SQLite databases, checkpoints, memories, Qdrant storage, sandbox runtime, logs
+backend/data/
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+checkpoints*/
+qdrant_storage/
+qdrant_runtime/
+snapshots/
+*.log
+logs/
+
+# ---- downloaded binaries and model files (Qdrant is installed by scripts/install_qdrant.ps1, models by Ollama)
+backend/vendor/
+*.gguf
+*.safetensors
+*.onnx
+*.bin
+*.pt
+*.pth
+
+# ---- environments, dependencies and build output
+.venv/
+venv/
+env/
+node_modules/
+frontend/dist/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.tsbuildinfo
+
+# ---- backups and local tooling (private conversations, editor state)
+frontend/legacy-ui/
+*.bak
+*.backup
+*.orig
+.claude/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
